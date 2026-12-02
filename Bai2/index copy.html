@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gợi Ý Món Ăn Theo Giờ</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .meal-container {
+            background-color: #ffffff;
+            padding: 40px 32px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            text-align: center;
+            max-width: 480px;
+            width: 90%;
+        }
+
+        .meal-container__question {
+            font-size: 1.5rem;
+            color: #64748b;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .meal-container__meal {
+            font-size: 2.25rem;
+            color: #ea580c;
+            font-weight: 700;
+            margin-bottom: 28px;
+            line-height: 1.3;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .meal-container__button {
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .meal-container__button:hover {
+            background-color: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="meal-container">
+        <h1 id="mealQuestion" class="meal-container__question">Đang tải...</h1>
+        <p id="suggestedMeal" class="meal-container__meal"></p>
+        <button type="button" class="meal-container__button" onclick="handleSuggestMealClick()">
+            Đổi gợi ý khác
+        </button>
+    </main>
+
+    <script>
+        // Danh sách món ăn dùng chung được đưa lên đầu file
+        const morningMeals = [
+            "Bánh mì ốp la",
+            "Phở bò",
+            "Xôi mặn",
+            "Bún chả cá"
+        ];
+
+        const lunchMeals = [
+            "Cơm tấm sườn bì chả",
+            "Cơm gà xối mỡ",
+            "Bún riêu cua",
+            "Hủ tiếu Nam Vang"
+        ];
+
+        const afternoonMeals = [
+            "Bánh tráng trộn",
+            "Gỏi cuốn",
+            "Bánh flan",
+            "Trái cây tô"
+        ];
+
+        const eveningMeals = [
+            "Cơm chiên dương châu",
+            "Mì xào bò",
+            "Lẩu mini",
+            "Bún thịt nướng"
+        ];
+
+        // Khởi tạo hàm lấy giờ hiện tại từ hệ thống
+        function getCurrentHour() {
+            // Khai báo biến now thông qua đối tượng Date để lấy thời gian hiện tại (bao gồm ngày, tháng, năm, giờ, phút, giây)
+            const now = new Date();
+
+            // Khai báo biến currentHour để chỉ lấy giờ hiện tại từ đối tượng now (giá trị từ 0 đến 23)
+            const currentHour = now.getHours();
+
+            // Trả về giá trị giờ hiện tại cho hàm khác sử dụng
+            return currentHour;
+        }
+
+        // Khởi tạo hàm lấy câu hỏi theo khung giờ hiện tại
+        function getMealQuestionByHour(currentHour) {
+            // Nếu thời gian từ 6h đến 11h thì trả về câu hỏi buổi sáng
+            if (currentHour >= 6 && currentHour <= 11) {
+                return "Buổi sáng ăn gì?";
+            }
+
+            // Nếu thời gian từ 12h đến 13h thì trả về câu hỏi buổi trưa
+            if (currentHour >= 12 && currentHour <= 13) {
+                return "Buổi trưa ăn gì?";
+            }
+
+            // Nếu thời gian từ 14h đến 17h thì trả về câu hỏi buổi chiều
+            if (currentHour >= 14 && currentHour <= 17) {
+                return "Buổi chiều ăn gì?";
+            }
+
+            // Nếu thời gian từ 18h đến 23h và 0h đến 5h thì trả về câu hỏi buổi tối
+            return "Buổi tối ăn gì?";
+        }
+
+        // Khởi tạo hàm lấy danh sách mảng món ăn tương ứng với khung giờ hiện tại
+        function getMealListByHour(currentHour) {
+            // Khung giờ 6h - 11h lấy mảng món ăn sáng
+            if (currentHour >= 6 && currentHour <= 11) {
+                return morningMeals;
+            }
+
+            // Khung giờ 12h - 13h lấy mảng món ăn trưa
+            if (currentHour >= 12 && currentHour <= 13) {
+                return lunchMeals;
+            }
+
+            // Khung giờ 14h - 17h lấy mảng món ăn chiều
+            if (currentHour >= 14 && currentHour <= 17) {
+                return afternoonMeals;
+            }
+
+            // Các khung giờ còn lại (18h - 23h và 0h - 5h) lấy mảng món ăn tối
+            return eveningMeals;
+        }
+
+        // Khởi tạo hàm sinh chỉ số ngẫu nhiên hợp lệ trong mảng
+        function generateRandomIndex(arrayLength) {
+            // Sinh số thập phân ngẫu nhiên trong khoảng [0, 1)
+            const randomValue = Math.random();
+
+            // Nhân với độ dài mảng và làm tròn xuống để lấy chỉ số nguyên từ 0 đến arrayLength - 1
+            const randomIndex = Math.floor(randomValue * arrayLength);
+
+            // Trả về chỉ số ngẫu nhiên vừa tạo
+            return randomIndex;
+        }
+
+        // Khởi tạo hàm chọn ngẫu nhiên một món ăn từ danh sách và tránh lặp lại món cũ
+        function selectRandomMeal(mealList, previousMeal) {
+            // Nếu mảng rỗng thì trả về thông báo dự phòng
+            if (mealList.length === 0) {
+                return "Chưa có món ăn";
+            }
+
+            // Nếu mảng chỉ có đúng 1 món thì trả về món đó để tránh lặp vô hạn
+            if (mealList.length === 1) {
+                return mealList[0];
+            }
+
+            // Bốc ngẫu nhiên món đầu tiên từ danh sách theo chỉ số ngẫu nhiên
+            let pickedMeal = mealList[generateRandomIndex(mealList.length)];
+
+            // Nếu món vừa chọn trùng với món đang hiển thị thì bốc lại cho đến khi khác
+            while (pickedMeal === previousMeal) {
+                pickedMeal = mealList[generateRandomIndex(mealList.length)];
+            }
+
+            // Trả về món ăn cuối cùng đã được chọn
+            return pickedMeal;
+        }
+
+        // Khởi tạo hàm cập nhật câu hỏi và món ăn lên giao diện qua DOM
+        function updateMealDom(questionText, mealName) {
+            // Truy xuất phần tử hiển thị câu hỏi thông qua id trong DOM
+            const questionElement = document.getElementById("mealQuestion");
+
+            // Truy xuất phần tử hiển thị tên món ăn thông qua id trong DOM
+            const mealElement = document.getElementById("suggestedMeal");
+
+            // Thay đổi nội dung văn bản của hai phần tử trên trang web
+            questionElement.textContent = questionText;
+            mealElement.textContent = mealName;
+        }
+
+        // Khởi tạo hàm điều phối chính khi mở trang hoặc bấm nút đổi gợi ý
+        function handleSuggestMealClick() {
+            // Lấy giờ hiện tại từ hệ thống
+            const currentHour = getCurrentHour();
+
+            // Lấy câu hỏi và mảng món ăn phù hợp với giờ hiện tại
+            const questionText = getMealQuestionByHour(currentHour);
+            const mealList = getMealListByHour(currentHour);
+
+            // Đọc món ăn đang hiển thị hiện tại để làm căn cứ tránh trùng khi đổi món
+            const mealElement = document.getElementById("suggestedMeal");
+            const previousMeal = mealElement.textContent;
+
+            // Chọn món ăn ngẫu nhiên mới và cập nhật lên giao diện
+            const selectedMeal = selectRandomMeal(mealList, previousMeal);
+            updateMealDom(questionText, selectedMeal);
+        }
+
+        // Tự động chạy gợi ý món ăn ngay khi cây DOM của trang web tải xong
+        window.addEventListener("DOMContentLoaded", handleSuggestMealClick);
+    </script>
+</body>
+
+</html>
